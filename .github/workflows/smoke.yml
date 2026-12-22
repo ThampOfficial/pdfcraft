@@ -9,5 +9,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm init -y >/dev/null && npm i playwright@1.55 >/dev/null && npx playwright install --with-deps chromium >/dev/null
-      - run: node smoke.js
+      - run: mkdir t && cd t && npm init -y && npm i playwright && npx playwright install --with-deps chromium | tail -3
+      - run: cp smoke.js t/ && cd t && node smoke.js
