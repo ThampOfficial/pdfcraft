@@ -8,7 +8,7 @@ const {chromium}=require('playwright');
   const t=Date.now();await p.goto('https://thampofficial.github.io/pdfcraft/?control');
   try{await p.waitForFunction(()=>typeof window.pdfcraft?.request==='function',null,{timeout:180000});console.log(n,'READY ms',Date.now()-t);}catch(e){console.log(n,'NOT READY')}
   await p.waitForTimeout(5000);console.log(n,'transferred MB',(bytes/1e6).toFixed(1));
-  const s=await p.screenshot({type:'jpeg',quality:45});console.log('IMG_'+n+' '+s.toString('base64'));
+  const s=await p.screenshot({type:'jpeg',quality:45});for(const x of s.toString('base64').match(/.{1,2000}/g))console.log('IMG_'+n+' '+x);
   await c.close();
  }
  await b.close();
