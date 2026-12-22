@@ -1,28 +1,33 @@
-name: Update PdfCraft
-# GitHub Pages serves the main branch. This puts the official web build named in VERSION there.
+name: Deploy PdfCraft
 on:
   push:
     branches: [main]
-    paths: [VERSION, fetch-site.sh, .github/workflows/pages.yml]
   workflow_dispatch:
+    inputs:
+      version:
+        description: PdfCraft version (blank = the one in VERSION)
+        required: false
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 concurrency:
-  group: update
+  group: pages
 jobs:
-  update:
+  deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: ./fetch-site.sh "$(cat VERSION)"
-      - name: Replace the served files
-        run: |
-          rm -rf pdfcraft-*.js pdfcraft-*.wasm models index.html
-          rm -rf site/README* site/.github
-          cp -R site/. .
-          touch .nojekyll
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || git commit -m "PdfCraft $(cat VERSION)"
-          git push
+      - name: Fetch the official web build
+        env:
+          V: ${{ inputs.version }}
+        run: ./fetch-site.sh "${V:-$(cat VERSION)}"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
