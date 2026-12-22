@@ -1,0 +1,13 @@
+name: Smoke test
+on:
+  push:
+    branches: [smoke-test]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm init -y >/dev/null && npm i playwright@1.55 >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - run: node smoke.js
